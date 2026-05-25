@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Scan Trascendente</title>
+    <style>
+        body { background: #050505; color: white; font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        
+        /* ESTILOS GENERALES */
+        .container { max-width: 800px; margin: 0 auto; }
+        h1, h2 { color: orangered; }
+        .admin-seccion { background: #111; padding: 20px; border-radius: 12px; border: 1px solid #222; margin-bottom: 20px; }
+        
+        /* INPUTS Y BOTONES */
+        input, select { background: #1a1a1a; color: white; border: 1px solid #333; padding: 10px; border-radius: 6px; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+        .btn-accion { background: #ff5500; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn-accion:hover { background: #ff3c00; }
+        
+        /* RESULTADOS */
+        .card-resultado { background: #1a1a1a; padding: 15px; border-radius: 8px; border: 1px solid #444; margin-top: 15px; }
+        .success-msg { color: #00ff00; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="index.html" style="color: #888; text-decoration: none;">← Volver al Inicio</a>
+        <h1>Panel de Administración</h1>
+
+        <div class="admin-seccion">
+            <h2>Gestión de Miembros</h2>
+            <p style="color: #aaa; font-size: 14px;">Busca un usuario por su nombre para cambiar su rango.</p>
+            
+            <input type="text" id="inputBuscarUsuario" placeholder="Escribe el nombre exacto del usuario...">
+            <button class="btn-accion" onclick="buscarUsuario()">Buscar Usuario</button>
+            
+            <div id="contenedorResultadoBusqueda"></div>
+        </div>
+    </div>
+
+    <script>
+        // 1. FUNCIÓN DE BÚSQUEDA
+        function buscarUsuario() {
+            const nombreBusqueda = document.getElementById("inputBuscarUsuario").value.trim().toLowerCase();
+            const contenedor = document.getElementById("contenedorResultadoBusqueda");
+            const usuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+            
+            const usuarioEncontrado = usuarios.find(u => u.nombre.toLowerCase() === nombreBusqueda);
+            
+            if (!usuarioEncontrado) {
+                contenedor.innerHTML = `<p style="color: #ff4d4d; margin-top: 15px;">❌ Usuario no encontrado.</p>`;
+                return;
+            }
+
+            contenedor.innerHTML = `
+                <div class="card-resultado">
+                    <p><strong>Usuario:</strong> ${usuarioEncontrado.nombre}</p>
+                    <p><strong>Rol Actual:</strong> ${usuarioEncontrado.rol || 'Usuario Estándar'}</p>
+                    
+                    <label>Nuevo Rango:</label>
+                    <select id="selectNuevoRol">
+                        <option value="usuario">Usuario Estándar</option>
+                        <option value="vip">VIP</option>
+                        <option value="mod">Moderador</option>
+                        <option value="admin">Administrador</option>
+                        <option value="especial">Especial (Morado)</option>
+                    </select>
+                    
+                    <button class="btn-accion" style="margin-top:10px;" onclick="actualizarRol('${usuarioEncontrado.nombre}')">
+                        Guardar Cambios
+                    </button>
+                </div>
+            `;
+        }
+
+        // 2. FUNCIÓN DE ACTUALIZACIÓN
+        function actualizarRol(nombre) {
+            const nuevoRol = document.getElementById("selectNuevoRol").value;
+            let usuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+            
+            const index = usuarios.findIndex(u => u.nombre === nombre);
+            if (index !== -1) {
+                usuarios[index].rol = nuevoRol;
+                localStorage.setItem("db_usuarios_scans", JSON.stringify(usuarios));
+                
+                document.getElementById("contenedorResultadoBusqueda").innerHTML = `
+                    <p class="success-msg">✅ ¡Usuario actualizado! Ahora es ${nuevoRol.toUpperCase()}.</p>
+                `;
+                
+                // Limpiar busqueda tras 2 segundos
+                setTimeout(() => {
+                    document.getElementById("contenedorResultadoBusqueda").innerHTML = "";
+                    document.getElementById("inputBuscarUsuario").value = "";
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>

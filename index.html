@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Trascendente - Inicio</title>
+    <link rel="stylesheet" href="estilos.css">
+    <style>
+        .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: #111; height: 50px; }
+        .nav-izq, .nav-centro, .nav-der { flex: 1; }
+        .nav-izq { display: flex; gap: 15px; justify-content: flex-start; }
+        .nav-centro { display: flex; justify-content: center; }
+        .nav-der { display: flex; justify-content: flex-end; }
+        .logo { font-size: 24px; font-weight: bold; color: orangered; text-decoration: none; }
+        nav a { color: white; text-decoration: none; font-weight: bold; font-size: 14px; }
+        
+        .login-btn { background: #ff2a2a; color: white; border: none; padding: 8px 16px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-weight: bold; cursor: pointer; }
+        .login-box { box-sizing: border-box; z-index: 1000; max-height: 90vh; overflow-y: auto; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #111; padding: 20px; border-radius: 10px; border: 1px solid #333; width: 320px; text-align: center;}
+        .login-box input, .login-box textarea, .login-box select { box-sizing: border-box; width: 100%; margin-bottom: 10px; padding: 10px; background: #222; border: 1px solid #444; color: white; border-radius: 5px; }
+        
+        .btn-admin-flotante { position: fixed; bottom: 20px; right: 20px; background: #00ca51; color: white; border: none; padding: 15px 20px; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,202,81,0.4); z-index: 99; }
+
+        .admin-tabs { display: flex; gap: 2px; margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+        .admin-tab-btn { flex: 1; padding: 6px 2px; background: #222; color: white; border: none; cursor: pointer; border-radius: 3px; font-size: 11px; font-weight: bold; }
+        .admin-tab-btn.active { background: #00ca51; }
+
+        .admin-lista-item { display: flex; justify-content: space-between; align-items: center; background: #222; padding: 8px; margin-bottom: 5px; border-radius: 4px; font-size: 14px; }
+        .btn-borrar-admin { background: #ff2a2a; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-weight: bold; }
+        .btn-editar-admin { background: #008cba; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-weight: bold; }
+        .capitulos-admin-lista { max-height: 150px; overflow-y: auto; margin-top: 10px; background: #050505; padding: 5px; border-radius: 5px; border: 1px solid #222; }
+        
+        .etiqueta-rol { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; color: white; margin-left: 5px; }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="top-bar">
+            <div class="nav-izq">
+                <a href="index.html">Inicio</a>
+                <a href="#">Populares</a>
+                <a href="#">Nuevos</a>
+            </div>
+            <div class="nav-centro">
+                <a href="index.html" class="logo">Scan Trascendente</a>
+            </div>
+            <div class="nav-der">
+                <button id="usuarioBoton" class="login-btn" onclick="controladorPerfilBtn()">Iniciar sesión</button>
+            </div>
+        </div>
+        <input type="text" placeholder="Buscar manhwa..." class="busqueda" style="display:block; margin: 15px auto; width: 80%; max-width: 600px; padding: 10px; border-radius: 5px; background: #111; border: 1px solid #333; color: white;">
+    </header>
+
+    <div class="login-box" id="loginBox" style="display:none">
+        <h2>Iniciar sesión</h2>
+        <input id="usuarioLogin" type="text" placeholder="Usuario">
+        <input id="contraseñaLogin" type="password" placeholder="Contraseña">
+        <button onclick="entrar()" style="background:orangered; color:white; width:100%; padding:10px; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">Entrar</button>
+        <p>¿No tienes cuenta? <a href="#" onclick="abrirRegistro()" style="color:orangered;">Crear cuenta</a></p>
+        <button onclick="cerrarLogin()" style="background: #333; color: white; width:100%; padding:8px; border:none; border-radius:5px; margin-top:5px;">Cerrar</button>
+    </div>
+
+    <div class="login-box" id="registroBox" style="display:none">
+        <h2>Crear cuenta</h2>
+        <input id="nuevoUsuario" type="text" placeholder="Usuario">
+        <input id="nuevaContraseña" type="password" placeholder="Contraseña">
+        <p style="font-size: 12px; text-align: left; margin: 0 0 5px 0;">Foto de perfil:</p>
+        <input type="file" id="fotoInput" accept="image/*" onchange="previsualizarFotoRegistro()">
+        <img id="registroFotoPreview" src="https://api.dicebear.com/7.x/bottts/svg?seed=scan" style="width:50px; height:50px; border-radius:50%; display:block; margin: 10px auto;">
+        <button onclick="crearCuenta()" style="background:orangered; color:white; width:100%; padding:10px; border:none; border-radius:5px; font-weight:bold;">Registrarme</button>
+        <button onclick="cerrarRegistro()" style="background: #333; color:white; width:100%; padding:8px; border:none; border-radius:5px; margin-top:5px;">Cerrar</button>
+    </div>
+
+    <div class="login-box" id="adminBox" style="display:none; width: 420px; max-height: 95vh;">
+        <h2>Panel Admin</h2>
+        
+        <div class="admin-tabs">
+            <button class="admin-tab-btn active" id="tabSubirBtn" onclick="cambiarAdminTab('subir')">Añadir</button>
+            <button class="admin-tab-btn" id="tabObrasBtn" onclick="cambiarAdminTab('obras')">Obras</button>
+            <button class="admin-tab-btn" id="tabCapsBtn" onclick="cambiarAdminTab('caps')">Caps</button>
+            <button class="admin-tab-btn" id="tabTitulosBtn" onclick="cambiarAdminTab('titulos')">Roles</button>
+            <button class="admin-tab-btn" id="tabUsuariosBtn" onclick="cambiarAdminTab('usuarios')">Usuarios</button>
+        </div>
+
+        <div id="adminSeccionSubir">
+            <input id="obraTitulo" type="text" placeholder="Título del proyecto">
+            <textarea id="obraDescripcion" placeholder="Sinopsis..."></textarea>
+            <select id="obraDemografia"><option value="Shonen">Shonen</option><option value="Seinen">Seinen</option></select>
+            <select id="obraEstado"><option value="Publicándose">Publicándose</option><option value="Finalizado">Finalizado</option></select>
+            <select id="obraTipo"><option value="Manhwa">Manhwa</option><option value="Manga">Manga</option></select>
+            <input type="file" id="obraPortadaInput" accept="image/*" onchange="previsualizarPortadaObra('obraPortadaInput', 'obraPortadaPreview')">
+            <img id="obraPortadaPreview" src="https://via.placeholder.com/120x170?text=Sin+Portada" style="width:70px; height:100px; object-fit:cover; display:block; margin: 5px auto; border-radius: 5px;">
+            <button onclick="guardarNuevaObra()" style="background: #00ca51; color:white; width:100%; padding:10px; border:none; border-radius:5px; font-weight:bold;">Publicar Obra</button>
+        </div>
+
+        <div id="adminSeccionObras" style="display:none;">
+            <div id="listaObrasAdmin" style="max-height:200px; overflow-y:auto; margin-bottom:10px;"></div>
+            <div id="formularioEdicionObra" style="display:none; border-top: 1px dashed orangered; padding-top: 10px;">
+                <h4 style="color:orangered; margin:5px 0;">Editar Obra</h4>
+                <input id="editIndex" type="hidden">
+                <input id="editTitulo" type="text">
+                <textarea id="editDescripcion"></textarea>
+                <select id="editDemografia"><option value="Shonen">Shonen</option><option value="Seinen">Seinen</option></select>
+                <select id="editEstado"><option value="Publicándose">Publicándose</option><option value="Finalizado">Finalizado</option></select>
+                <select id="editTipo"><option value="Manhwa">Manhwa</option><option value="Manga">Manga</option></select>
+                <input type="file" id="editPortadaInput" accept="image/*" onchange="previsualizarPortadaObra('editPortadaInput', 'editPortadaPreview')">
+                <img id="editPortadaPreview" style="width:60px; height:80px; object-fit:cover; display:block; margin:5px auto;">
+                <button onclick="guardarCambiosObra()" style="background:#008cba; color:white; padding:8px; width:100%; border:none; border-radius:5px;">Guardar Cambios</button>
+            </div>
+        </div>
+
+        <div id="adminSeccionCaps" style="display:none;">
+            <p style="font-size:12px; margin:5px 0; text-align:left;">Selecciona una Obra:</p>
+            <select id="selectCapsObra" onchange="actualizarInfoCaps()"></select>
+            
+            <div id="infoCapsActuales" style="font-size:13px; margin:10px 0; background:#222; padding:8px; border-radius:5px;"></div>
+            
+            <div style="border: 1px dashed #444; padding: 10px; border-radius: 5px; margin-bottom: 10px; background: #1a1a1a;">
+                <p style="font-size:12px; text-align:left; margin:0 0 5px 0; color:#00ca51;">Subir páginas del nuevo capítulo:</p>
+                <input type="file" id="paginasCapInput" accept="image/*" multiple style="margin-bottom:5px;">
+                <button onclick="agregarCapituloAdmin()" style="background:green; color:white; width:100%; padding:8px; border:none; border-radius:5px; font-weight:bold;">➕ Publicar Capítulo</button>
+            </div>
+
+            <p style="font-size:12px; margin:10px 0 0 0; text-align: left; color: #ff2a2a; font-weight: bold;">Lista de Capítulos (Eliminar):</p>
+            <div class="capitulos-admin-lista" id="listaCapsAdminEliminar"></div>
+        </div>
+
+        <div id="adminSeccionTitulos" style="display:none;">
+            <div style="background:#1a1a1a; padding:15px; border-radius:5px; border:1px solid #333; margin-bottom:15px;">
+                <h4 style="margin:0 0 10px 0; color:orangered;">Crear Nuevo Título</h4>
+                <input id="nuevoTituloNombre" type="text" placeholder="Ej: Administrador, VIP, Lector">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                    <span style="font-size:13px; color:#aaa;">Color del rol:</span>
+                    <input id="nuevoTituloColor" type="color" value="#ff4500" style="width:50px; height:30px; padding:0; border:none; cursor:pointer; background:transparent;">
+                </div>
+                <button onclick="crearTituloAdmin()" style="background:#00ca51; color:white; width:100%; padding:8px; border:none; border-radius:5px; font-weight:bold;">Guardar Título</button>
+            </div>
+            
+            <h4 style="margin:0 0 5px 0; text-align:left; color:#aaa;">Títulos Existentes:</h4>
+            <div id="listaTitulosAdmin" style="max-height:150px; overflow-y:auto; border:1px solid #222; border-radius:5px; padding:5px; background:#050505;"></div>
+        </div>
+
+        <div id="adminSeccionUsuarios" style="display:none;">
+            <p style="font-size:12px; margin:5px 0; text-align:left; color:#aaa;">Asigna títulos a tus usuarios:</p>
+            <div id="listaUsuariosAdmin" style="max-height:300px; overflow-y:auto;"></div>
+        </div>
+
+        <button onclick="cerrarAdmin()" style="background: #333; color:white; width:100%; padding:10px; border:none; border-radius:5px; margin-top:10px;">Cerrar Panel</button>
+    </div>
+
+    <button class="btn-admin-flotante" onclick="abrirAdmin()">⚙️ Panel Admin</button>
+
+    <main style="padding:20px;">
+        <h2 style="text-align:center; color:orangered;">Catálogo de Obras</h2>
+        <div class="contenedor" id="contenedorManhwas" style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center;"></div>
+    </main>
+
+    <script>
+        let catalogoObras = JSON.parse(localStorage.getItem("db_obras_scans")) || [
+            { nombre: "Solo Leveling", imagen: "https://picsum.photos/200/300?1", descripcion: "El cazador más débil obtiene un sistema.", id: "solo-leveling", demografia: "Shonen", estado: "Finalizado", tipo: "Manhwa" }
+        ];
+        if(!localStorage.getItem("db_obras_scans")) localStorage.setItem("db_obras_scans", JSON.stringify(catalogoObras));
+
+        function renderizarCatalogo() {
+            const contenedor = document.getElementById("contenedorManhwas");
+            contenedor.innerHTML = catalogoObras.map(m => `
+                <div class="tarjeta" style="background:#111; padding:15px; border-radius:10px; width:180px; text-align:center; border: 1px solid #222;">
+                    <a href="manhwa.html?id=${m.id}" style="text-decoration:none; color:white;">
+                        <img src="${m.imagen}" style="width:100%; height:240px; object-fit:cover; border-radius:5px;">
+                        <h3 style="font-size:16px; margin:10px 0 5px 0;">${m.nombre}</h3>
+                        <span style="font-size:11px; background:orangered; padding:2px 6px; border-radius:3px; font-weight:bold;">${m.tipo}</span>
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function abrirAdmin() { 
+            document.getElementById("adminBox").style.display = "block"; 
+            actualizarListasAdmin(); 
+            actualizarListaTitulosAdmin();
+            actualizarListaUsuariosAdmin();
+        }
+        function cerrarAdmin() { document.getElementById("adminBox").style.display = "none"; }
+
+        function cambiarAdminTab(tab) {
+            document.getElementById("adminSeccionSubir").style.display = tab === 'subir' ? 'block' : 'none';
+            document.getElementById("adminSeccionObras").style.display = tab === 'obras' ? 'block' : 'none';
+            document.getElementById("adminSeccionCaps").style.display = tab === 'caps' ? 'block' : 'none';
+            document.getElementById("adminSeccionTitulos").style.display = tab === 'titulos' ? 'block' : 'none';
+            document.getElementById("adminSeccionUsuarios").style.display = tab === 'usuarios' ? 'block' : 'none';
+            
+            document.getElementById("tabSubirBtn").classList.toggle("active", tab === 'subir');
+            document.getElementById("tabObrasBtn").classList.toggle("active", tab === 'obras');
+            document.getElementById("tabCapsBtn").classList.toggle("active", tab === 'caps');
+            document.getElementById("tabTitulosBtn").classList.toggle("active", tab === 'titulos');
+            document.getElementById("tabUsuariosBtn").classList.toggle("active", tab === 'usuarios');
+        }
+
+        function previsualizarPortadaObra(inputId, previewId) {
+            const archivo = document.getElementById(inputId).files[0];
+            if (archivo) {
+                const lector = new FileReader();
+                lector.onload = e => document.getElementById(previewId).src = e.target.result;
+                lector.readAsDataURL(archivo);
+            }
+        }
+
+        function guardarNuevaObra() {
+            const titulo = document.getElementById("obraTitulo").value.trim();
+            const descripcion = document.getElementById("obraDescripcion").value.trim();
+            const id = titulo.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+            if(!titulo) return alert("Pon un título");
+
+            const proceder = (img) => {
+                catalogoObras.push({ nombre: titulo, descripcion, imagen: img, id, demografia: document.getElementById("obraDemografia").value, estado: document.getElementById("obraEstado").value, tipo: document.getElementById("obraTipo").value });
+                localStorage.setItem("db_obras_scans", JSON.stringify(catalogoObras));
+                renderizarCatalogo();
+                actualizarListasAdmin();
+                alert("¡Obra Creada!");
+            };
+
+            const archivo = document.getElementById("obraPortadaInput").files[0];
+            if(archivo) { const f = new FileReader(); f.onload = e => proceder(e.target.result); f.readAsDataURL(archivo); }
+            else proceder("https://via.placeholder.com/120x170");
+        }
+
+        function actualizarListasAdmin() {
+            const selectorCaps = document.getElementById("selectCapsObra");
+            selectorCaps.innerHTML = catalogoObras.map(o => `<option value="${o.id}">${o.nombre}</option>`).join('');
+            
+            document.getElementById("listaObrasAdmin").innerHTML = catalogoObras.map((o, index) => `
+                <div class="admin-lista-item">
+                    <span>${o.nombre}</span>
+                    <div>
+                        <button class="btn-editar-admin" onclick="cargarFormularioEdicion(${index})">M</button>
+                        <button class="btn-borrar-admin" onclick="eliminarObra(${index})">X</button>
+                    </div>
+                </div>
+            `).join('');
+            actualizarInfoCaps();
+        }
+
+        function cargarFormularioEdicion(index) {
+            const o = catalogoObras[index];
+            document.getElementById("editIndex").value = index;
+            document.getElementById("editTitulo").value = o.nombre;
+            document.getElementById("editDescripcion").value = o.descripcion;
+            document.getElementById("editPortadaPreview").src = o.imagen;
+            document.getElementById("formularioEdicionObra").style.display = "block";
+        }
+
+        function guardarCambiosObra() {
+            const index = document.getElementById("editIndex").value;
+            catalogoObras[index].nombre = document.getElementById("editTitulo").value;
+            catalogoObras[index].descripcion = document.getElementById("editDescripcion").value;
+            localStorage.setItem("db_obras_scans", JSON.stringify(catalogoObras));
+            document.getElementById("formularioEdicionObra").style.display = "none";
+            renderizarCatalogo();
+            actualizarListasAdmin();
+        }
+
+        function actualizarInfoCaps() {
+            const id = document.getElementById("selectCapsObra").value;
+            if(!id) return;
+            const paginasObras = JSON.parse(localStorage.getItem("db_paginas_caps")) || {};
+            const capsDeEstaObra = paginasObras[id] ? Object.keys(paginasObras[id]).map(k => parseInt(k.replace("cap", ""))) : [];
+            const totalCaps = capsDeEstaObra.length ? Math.max(...capsDeEstaObra) : 0;
+            document.getElementById("infoCapsActuales").innerText = `Capítulos totales: ${totalCaps}`;
+            const listaEliminar = document.getElementById("listaCapsAdminEliminar");
+            listaEliminar.innerHTML = "";
+            if(totalCaps === 0) {
+                listaEliminar.innerHTML = `<p style="color:#666; font-size:12px;">No hay capítulos aún.</p>`; return;
+            }
+            for(let i = totalCaps; i >= 1; i--) {
+                if(paginasObras[id] && paginasObras[id]["cap" + i]) {
+                    listaEliminar.innerHTML += `<div class="admin-lista-item" style="margin-bottom:2px; padding:4px 8px;"><span>Capítulo ${i}</span><button class="btn-borrar-admin" style="padding:2px 6px; font-size:11px;" onclick="eliminarCapituloEspecifico('${id}', ${i})">Eliminar</button></div>`;
+                }
+            }
+        }
+
+        async function agregarCapituloAdmin() {
+            const id = document.getElementById("selectCapsObra").value;
+            const archivosInput = document.getElementById("paginasCapInput").files;
+            if(!id) return;
+            if(archivosInput.length === 0) return alert("Selecciona las imágenes del capítulo.");
+            const IMGBB_API_KEY = "8eb0ae1f97e69fed308429f074406d12"; 
+            const boton = document.querySelector("button[onclick='agregarCapituloAdmin()']");
+            boton.innerText = "⏳ Subiendo..."; boton.disabled = true; boton.style.background = "#555";
+            const paginasObras = JSON.parse(localStorage.getItem("db_paginas_caps")) || {};
+            if(!paginasObras[id]) paginasObras[id] = {};
+            const capsExistentes = Object.keys(paginasObras[id]).map(k => parseInt(k.replace("cap", "")));
+            const nuevoCapNum = capsExistentes.length ? Math.max(...capsExistentes) + 1 : 1;
+            const listaArchivosOrdenada = Array.from(archivosInput).sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: 'base'}));
+            try {
+                const promesasSubida = listaArchivosOrdenada.map(async (archivo) => {
+                    const formData = new FormData(); formData.append("image", archivo);
+                    const respuesta = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                    const datos = await respuesta.json();
+                    if (datos.success) return datos.data.url; else throw new Error("Error en ImgBB");
+                });
+                const enlacesFinales = await Promise.all(promesasSubida);
+                paginasObras[id]["cap" + nuevoCapNum] = enlacesFinales;
+                localStorage.setItem("db_paginas_caps", JSON.stringify(paginasObras));
+                let capsGlobales = JSON.parse(localStorage.getItem("db_manhwas_caps")) || {};
+                capsGlobales[id] = nuevoCapNum;
+                localStorage.setItem("db_manhwas_caps", JSON.stringify(capsGlobales));
+                alert(`¡Capítulo ${nuevoCapNum} publicado!`); document.getElementById("paginasCapInput").value = ""; actualizarInfoCaps();
+            } catch (error) {
+                console.error(error); alert("Error al subir imágenes.");
+            } finally {
+                boton.innerText = "➕ Publicar Capítulo"; boton.disabled = false; boton.style.background = "green";
+            }
+        }
+
+        function eliminarCapituloEspecifico(id, numCap) {
+            if(confirm(`¿Eliminar Capítulo ${numCap}?`)) {
+                const paginasObras = JSON.parse(localStorage.getItem("db_paginas_caps")) || {};
+                if(paginasObras[id] && paginasObras[id]["cap" + numCap]) {
+                    delete paginasObras[id]["cap" + numCap];
+                    localStorage.setItem("db_paginas_caps", JSON.stringify(paginasObras));
+                    let capsGlobales = JSON.parse(localStorage.getItem("db_manhwas_caps")) || {};
+                    const capsRestantes = Object.keys(paginasObras[id]).map(k => parseInt(k.replace("cap", "")));
+                    capsGlobales[id] = capsRestantes.length ? Math.max(...capsRestantes) : 0;
+                    localStorage.setItem("db_manhwas_caps", JSON.stringify(capsGlobales));
+                    actualizarInfoCaps();
+                }
+            }
+        }
+
+        function eliminarObra(index) {
+            if(confirm("¿Borrar obra?")) {
+                catalogoObras.splice(index,1);
+                localStorage.setItem("db_obras_scans", JSON.stringify(catalogoObras));
+                renderizarCatalogo(); actualizarListasAdmin();
+            }
+        }
+
+        // --- SISTEMA DE TÍTULOS (ROLES) ---
+        function crearTituloAdmin() {
+            const nombre = document.getElementById("nuevoTituloNombre").value.trim();
+            const color = document.getElementById("nuevoTituloColor").value;
+            if(!nombre) return alert("Pon un nombre al título.");
+
+            let dbTitulos = JSON.parse(localStorage.getItem("db_titulos_scans")) || [];
+            const id = "rol_" + Date.now();
+            dbTitulos.push({ id, nombre, color });
+            localStorage.setItem("db_titulos_scans", JSON.stringify(dbTitulos));
+
+            document.getElementById("nuevoTituloNombre").value = "";
+            actualizarListaTitulosAdmin();
+            actualizarListaUsuariosAdmin();
+        }
+
+        function actualizarListaTitulosAdmin() {
+            const dbTitulos = JSON.parse(localStorage.getItem("db_titulos_scans")) || [];
+            const contenedor = document.getElementById("listaTitulosAdmin");
+            if(dbTitulos.length === 0) {
+                contenedor.innerHTML = `<p style="color:#666; font-size:12px; text-align:center;">No hay títulos creados.</p>`;
+                return;
+            }
+            contenedor.innerHTML = dbTitulos.map((t, index) => `
+                <div class="admin-lista-item" style="padding:4px 8px; margin-bottom:2px;">
+                    <span class="etiqueta-rol" style="background:${t.color}; margin:0;">${t.nombre}</span>
+                    <button class="btn-borrar-admin" style="padding:2px 6px; font-size:11px;" onclick="eliminarTitulo(${index})">X</button>
+                </div>
+            `).join('');
+        }
+
+        function eliminarTitulo(index) {
+            let dbTitulos = JSON.parse(localStorage.getItem("db_titulos_scans")) || [];
+            if(confirm(`¿Borrar el título "${dbTitulos[index].nombre}"?`)) {
+                dbTitulos.splice(index, 1);
+                localStorage.setItem("db_titulos_scans", JSON.stringify(dbTitulos));
+                actualizarListaTitulosAdmin();
+                actualizarListaUsuariosAdmin();
+            }
+        }
+
+        // --- SISTEMA DE USUARIOS PARA ASIGNAR ROLES ---
+        function actualizarListaUsuariosAdmin() {
+            const dbUsuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+            const dbTitulos = JSON.parse(localStorage.getItem("db_titulos_scans")) || [];
+
+            let opcionesRoles = `<option value="">-- Sin Título --</option>` + 
+                dbTitulos.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
+
+            document.getElementById("listaUsuariosAdmin").innerHTML = dbUsuarios.map(u => {
+                // Marcar el rol actual del usuario en el 'select'
+                let selectHTML = opcionesRoles.replace(`value="${u.tituloId || ''}"`, `value="${u.tituloId || ''}" selected`);
+
+                return `
+                <div class="admin-lista-item" style="flex-direction:column; align-items:flex-start;">
+                    <div style="display:flex; align-items:center; gap:10px; width:100%;">
+                        <img src="${u.foto || `https://api.dicebear.com/7.x/bottts/svg?seed=${u.nombre}`}" style="width:25px; height:25px; border-radius:50%; object-fit:cover; background:#111;">
+                        <span style="font-weight:bold; color:white;">${u.nombre}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:5px; margin-top:5px; width:100%;">
+                        <label style="font-size:11px; color:#aaa;">Otorgar Título:</label>
+                        <select onchange="cambiarRolUsuario('${u.nombre}', this.value)" style="margin:0; padding:2px; font-size:12px; flex:1; background:#111;">
+                            ${selectHTML}
+                        </select>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function cambiarRolUsuario(nombreUsuario, nuevoTituloId) {
+            let dbUsuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+            const index = dbUsuarios.findIndex(u => u.nombre === nombreUsuario);
+            if(index !== -1) {
+                dbUsuarios[index].tituloId = nuevoTituloId; // Guarda el ID del rol
+                localStorage.setItem("db_usuarios_scans", JSON.stringify(dbUsuarios));
+                // Opcional: mostrar una mini notificación
+                console.log(`Rol actualizado para ${nombreUsuario}`);
+            }
+        }
+
+        function actualizarInterfazUsuario() {
+            const usuarioLogueado = JSON.parse(localStorage.getItem("usuarioLogueado"));
+            const dbUsuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+            const btn = document.getElementById("usuarioBoton");
+            if(usuarioLogueado) {
+                const uDB = dbUsuarios.find(u => u.nombre === usuarioLogueado.nombre) || usuarioLogueado;
+                const avatarFinal = uDB.foto ? uDB.foto : `https://api.dicebear.com/7.x/bottts/svg?seed=${uDB.nombre}`;
+                btn.innerHTML = `<img src="${avatarFinal}" style="width:25px; height:25px; border-radius:50%; object-fit:cover; border: 1px solid #111;"> <span>${uDB.nombre}</span>`;
+            } else { btn.innerHTML = "Iniciar sesión"; }
+        }
+
+        function controladorPerfilBtn() {
+            if (localStorage.getItem("usuarioLogueado")) window.location.href = "perfil.html";
+            else document.getElementById("loginBox").style.display = "block";
+        }
+        function abrirRegistro() { document.getElementById("loginBox").style.display = "none"; document.getElementById("registroBox").style.display = "block"; }
+        function cerrarLogin() { document.getElementById("loginBox").style.display = "none"; }
+        function cerrarRegistro() { document.getElementById("registroBox").style.display = "none"; }
+        
+        function entrar() {
+            const usr = document.getElementById("usuarioLogin").value.trim();
+            if(usr) {
+                const nuevoUsuario = { nombre: usr };
+                localStorage.setItem("usuarioLogueado", JSON.stringify(nuevoUsuario));
+                let dbUsuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+                if (!dbUsuarios.some(u => u.nombre === usr)) {
+                    dbUsuarios.push(nuevoUsuario);
+                    localStorage.setItem("db_usuarios_scans", JSON.stringify(dbUsuarios));
+                }
+                document.getElementById("loginBox").style.display = "none";
+                actualizarInterfazUsuario();
+            }
+        }
+        function crearCuenta() { entrar(); document.getElementById("registroBox").style.display = "none"; }
+
+        document.addEventListener("DOMContentLoaded", () => { renderizarCatalogo(); actualizarInterfazUsuario(); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+body{
+    background:black;
+    color:white;
+    font-family: Arial, sans-serif;
+    margin:0;
+}
+
+/* HEADER */
+header{
+    background:#111;
+    padding:20px;
+}
+
+.top-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 20px;
+}
+
+/* LOGO */
+.logo{
+    font-size:40px;
+    font-weight:bold;
+    color:orangered;
+    text-decoration:none;
+    transition: 0.3s ease;
+    display: inline-block; /* Permite que el transform: scale funcione correctamente */
+}
+
+.logo:hover{
+    transform:scale(1.05);
+}
+
+/* NAV */
+nav{
+    display:flex;
+    gap:20px;
+    align-items:center;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+nav a:hover{
+    color:orangered;
+}
+
+/* PERFIL */
+.login-btn{
+    background:#ff2a2a;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:0.3s;
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.login-btn:hover{
+    transform:scale(1.08);
+}
+
+/* BUSCADOR */
+.busqueda{
+    width:100%;
+    padding:12px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#222;
+    color:white;
+    box-sizing: border-box; /* CORRECCIÓN: Evita que el buscador se salga de la pantalla */
+}
+
+/* CATEGORIAS */
+.categorias{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding:20px;
+    flex-wrap:wrap;
+}
+
+.categorias button{
+    background:#222;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.categorias button:hover{
+    transform:scale(1.1);
+    background:orangered;
+}
+
+/* MAIN */
+main{
+    padding:20px;
+}
+
+h2{
+    padding-left:20px;
+}
+
+/* TARJETAS (INDEX) */
+.contenedor{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    padding:20px;
+    justify-content: center; /* Centra las tarjetas en pantallas muy grandes o móviles */
+}
+
+.tarjeta{
+    background:#1a1a1a;
+    padding:10px;
+    border-radius:10px;
+    width:200px;
+    text-align:center;
+    transition:0.3s;
+}
+
+.tarjeta:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 20px rgba(255, 255, 255, 0.15);
+}
+
+.tarjeta img{
+    width:100%;
+    height: 280px; /* CORRECCIÓN: Altura fija para mantener simetría */
+    object-fit: cover; /* Evita que las imágenes de manhwas se deformen */
+    border-radius:10px;
+}
+
+.tarjeta a{
+    text-decoration:none;
+    color:white;
+    display:block;
+}
+
+/* MODALES (LOGIN, REGISTRO, PERFIL) */
+.login-box{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:#1a1a1a;
+    padding:30px;
+    border-radius:15px;
+    width:320px;
+    box-sizing: border-box;
+    z-index:999;
+    border: 1px solid #333;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8); /* CORRECCIÓN VISUAL: Le da profundidad al flotar */
+}
+
+.login-box input{
+    width:100%;
+    padding:10px;
+    margin-bottom:12px;
+    background:#222;
+    border:none;
+    color:white;
+    border-radius:10px;
+    box-sizing: border-box; /* CORRECCIÓN: Evita desbordamiento en inputs del modal */
+}
+
+.login-box button{
+    width:100%;
+    padding:10px;
+    border:none;
+    background: orangered; /* Cambiado a orangered para mantener consistencia con tu marca */
+    color:white;
+    border-radius:10px;
+    margin-top:10px;
+    cursor:pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.login-box button:hover {
+    background: #ff5500;
+}
+
+.crear-cuenta{
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.crear-cuenta a{
+    color: orangered;
+    text-decoration:none;
+    font-weight: bold;
+}
+
+/* LECTOR (LEER.HTML) */
+.lector{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0; /* Cambiado a 0 para que las páginas de manhwa estilo webtoon se lean continuas */
+    padding:20px 0;
+}
+
+.lector img{
+    width:70%;
+    max-width: 100%;
+    transition: width 0.1s ease-out; /* Optimizado para el script de zoom por ancho que hicimos */
+}
+
+/* MANHWA INFO (MANHWA.HTML) */
+.manhwa-info{
+    display:flex;
+    gap:40px;
+    padding:30px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.manhwa-portada{
+    width:300px;
+    height: 450px;
+    object-fit: cover;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.manhwa-datos{
+    flex:1;
+    min-width:300px;
+}
+
+.manhwa-datos h1{
+    color:orangered;
+    font-size:45px;
+    margin-top: 0;
+}
+
+.manhwa-datos p{
+    font-size:18px;
+    line-height:1.6;
+    color: #ccc;
+}
+
+/* TAGS */
+.tags{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.tags span{
+    background:#222;
+    padding:8px 16px;
+    border-radius:20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* CAPITULOS */
+.capitulos{
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.capitulo{
+    background:#1a1a1a;
+    padding:18px;
+    border-radius:10px;
+    text-decoration:none;
+    color:white;
+    transition:0.2s;
+    font-weight: bold;
+}
+
+.capitulo:hover{
+    background:orangered;
+    transform:translateX(8px);
+}

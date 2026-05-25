@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Scan Trascendente</title>
+    <style>
+        body { background-color: black; color: white; font-family: Arial, sans-serif; margin: 0; }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: #111; height: 50px; border-bottom: 1px solid #222; }
+        .nav-izq { flex: 1; display: flex; justify-content: flex-start; }
+        .nav-centro { flex: 1; display: flex; justify-content: center; }
+        .logo { font-size: 24px; font-weight: bold; color: orangered; text-decoration: none; }
+        .nav-izq a { color: white; text-decoration: none; font-weight: bold; font-size: 14px; }
+
+        .perfil-main { max-width: 900px; margin: 40px auto; padding: 20px; }
+        .perfil-card { background-color: #111; border-radius: 15px; padding: 40px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.6); border: 1px solid #222; }
+
+        .perfil-avatar-container { position: relative; display: inline-block; }
+        .perfil-avatar { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #ff4500; object-fit: cover; background-color: #222; }
+        
+        .edit-icon { position: absolute; bottom: 5px; right: 5px; background-color: #ff4500; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; border: 2px solid #111; cursor: pointer; transition: 0.2s; }
+        .edit-icon:hover { transform: scale(1.1); }
+
+        .perfil-username { font-size: 2.5em; color: #ff4500; margin-top: 15px; margin-bottom: 5px; font-weight: bold; }
+        .perfil-badge { display: inline-block; padding: 4px 12px; border-radius: 6px; font-weight: bold; font-size: 0.9em; margin-bottom: 20px; text-transform: uppercase; color: white; }
+
+        .perfil-tabs { display: flex; justify-content: center; gap: 15px; border-bottom: 2px solid #222; padding-bottom: 10px; margin-bottom: 40px; flex-wrap: wrap; }
+        .tab-btn { background-color: #1a1a1a; color: #aaa; border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 1em;}
+        .tab-btn.active { background-color: #ff4500; color: white; }
+        .tab-btn:not(.active):hover { background-color: #2a2a2a; color: white; }
+
+        .empty-state { padding: 40px 20px; color: #555; }
+        .explore-btn { display: inline-block; text-decoration: none; color: white; background-color: #1a1a1a; border: 2px solid #ff4500; padding: 12px 35px; border-radius: 25px; font-weight: bold; transition: 0.3s; margin-top: 20px;}
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; }
+        .modal-card { background: #111; padding: 30px; border-radius: 15px; border: 1px solid #333; width: 350px; text-align: center; }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="top-bar">
+            <div class="nav-izq"><a href="index.html">← Inicio</a></div>
+            <div class="nav-centro"><a href="index.html" class="logo">Scan Trascendente</a></div>
+        </div>
+    </header>
+
+    <main class="perfil-main">
+        <div class="perfil-card">
+            <div class="perfil-avatar-container">
+                <img id="profileAvatar" src="" alt="Avatar" class="perfil-avatar">
+                <a class="edit-icon" title="Editar perfil" onclick="abrirModal()">⚙️</a>
+            </div>
+            
+            <h1 id="profileName" class="perfil-username">Cargando...</h1>
+            <div id="badgeContainer"></div>
+
+            <div class="perfil-tabs">
+                <button class="tab-btn active" onclick="cambiarTab('leyendo', this)">📖 Leyendo</button>
+                <button class="tab-btn" onclick="cambiarTab('visto', this)">👁️ Visto</button>
+                <button class="tab-btn" onclick="cambiarTab('terminado', this)">✅ Terminado</button>
+            </div>
+
+            <div class="perfil-content" id="profileContent">
+                <div class="empty-state">
+                    <p>Por ahora no has marcado ninguna obra.</p>
+                    <a href="index.html" class="explore-btn">Explorar Manhwas</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="modalEditarPerfil" class="modal-overlay">
+        <div class="modal-card">
+            <h2>Seleccionar Avatar</h2>
+            <input type="file" id="inputNuevaFoto" accept="image/*" style="width:100%; margin:10px 0;">
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:15px;">
+                <button onclick="cerrarModal()" style="padding:8px 15px; cursor:pointer; background:#444; color:white; border:none; border-radius:5px;">Cancelar</button>
+                <button onclick="guardarCambios()" style="padding:8px 15px; cursor:pointer; background:#ff4500; color:white; border:none; border-radius:5px; font-weight:bold;">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const usuarioLogueado = JSON.parse(localStorage.getItem("usuarioLogueado"));
+            const dbUsuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+            const dbTitulos = JSON.parse(localStorage.getItem("db_titulos_scans")) || [];
+
+            if (!usuarioLogueado) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            const uDB = dbUsuarios.find(u => u.nombre === usuarioLogueado.nombre) || usuarioLogueado;
+
+            document.getElementById("profileName").innerText = uDB.nombre;
+            document.getElementById("profileAvatar").src = uDB.foto || `https://api.dicebear.com/7.x/bottts/svg?seed=${uDB.nombre}`;
+
+            if (uDB.tituloId) {
+                const titulo = dbTitulos.find(t => t.id == uDB.tituloId);
+                if (titulo) {
+                    const container = document.getElementById("badgeContainer");
+                    container.innerHTML = `<span class="perfil-badge" style="background:${titulo.color}">${titulo.nombre}</span>`;
+                }
+            }
+        });
+
+        function abrirModal() { document.getElementById('modalEditarPerfil').style.display = 'flex'; }
+        function cerrarModal() { document.getElementById('modalEditarPerfil').style.display = 'none'; }
+        
+        async function guardarCambios() {
+            const fileInput = document.getElementById("inputNuevaFoto");
+            if (fileInput.files.length === 0) return alert("Selecciona una imagen primero.");
+
+            const IMGBB_API_KEY = "8eb0ae1f97e69fed308429f074406d12"; 
+            const btn = document.querySelector(".modal-card button:nth-child(2)");
+            const textoOriginal = btn.innerText;
+            btn.innerText = "Subiendo...";
+            btn.disabled = true;
+            btn.style.background = "#555";
+
+            try {
+                const formData = new FormData();
+                formData.append("image", fileInput.files[0]);
+
+                const respuesta = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const datos = await respuesta.json();
+                
+                if (datos.success) {
+                    const urlImagen = datos.data.url;
+                    
+                    const usuarioActivo = JSON.parse(localStorage.getItem("usuarioLogueado"));
+                    let dbUsuarios = JSON.parse(localStorage.getItem("db_usuarios_scans")) || [];
+                    
+                    usuarioActivo.foto = urlImagen;
+                    localStorage.setItem("usuarioLogueado", JSON.stringify(usuarioActivo));
+                    
+                    const index = dbUsuarios.findIndex(u => u.nombre === usuarioActivo.nombre);
+                    if (index !== -1) {
+                        dbUsuarios[index].foto = urlImagen;
+                        localStorage.setItem("db_usuarios_scans", JSON.stringify(dbUsuarios));
+                    }
+                    
+                    document.getElementById("profileAvatar").src = urlImagen;
+                    alert("¡Perfil actualizado con éxito!");
+                    cerrarModal();
+                } else {
+                    throw new Error("Error al subir a ImgBB");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Hubo un error al subir la imagen. Verifica tu conexión.");
+            } finally {
+                btn.innerText = textoOriginal;
+                btn.disabled = false;
+                btn.style.background = "#ff4500";
+            }
+        }
+
+        function cambiarTab(tipo, element) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('profileContent').innerHTML = `<div class="empty-state"><p>Tu lista de "${tipo}" está vacía.</p></div>`;
+        }
+    </script>
+</body>
+</html>
